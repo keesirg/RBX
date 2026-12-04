@@ -25,7 +25,6 @@ local function formatNumber(n)
     if i == 1 then
         return tostring(math.floor(n))
     end
-    -- Remove trailing zeros (e.g. 1.50m -> 1.5m, 2.00m -> 2m)
     local formatted = string.format("%.2f", n):gsub("%.?0+$", "")
     return formatted .. suffixes[i]
 end
@@ -81,8 +80,10 @@ local function sendDescription()
     }
     local EncodeJson = HttpService:JSONEncode(json_strings)
 
+    local prefix = (level >= 1000 and rodsObtained >= 43) and "✅ " or ""
     local messages = string.format(
-        "🎣 Level: %s , 💰 C$: %s , Rods: %d , ⚔️ Equipped: %s",
+        "%s⭐ Level: %s , 💰 C$: %s , 🎣 Rods: %d , ⚔️ Equipped: %s",
+        prefix,
         tostring(level),
         formatNumber(currency),
         rodsObtained,
