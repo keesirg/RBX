@@ -68,7 +68,7 @@ local function sendDescription()
     local EncodeJson = HttpService:JSONEncode(json_strings)
 
     local messages = string.format(
-        "🎣 Level: %s , 💰 C$: %s , Rods: %d , ⚔️ Equipped: %s",
+        "⭐ Level: %s , 💰 C$: %s , 🎣 Rods: %d , ⚔️ Equipped: %s",
         tostring(level),
         tostring(currency),
         rodsObtained,
