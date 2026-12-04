@@ -4,7 +4,6 @@ end
 
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
-local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local plr = Players.LocalPlayer
 while not plr do
@@ -15,6 +14,21 @@ end
 local leaderstats = plr:WaitForChild("leaderstats")
 local levelStat = leaderstats:WaitForChild("Level")
 local currencyStat = leaderstats:WaitForChild("C$")
+
+local function formatNumber(n)
+    local suffixes = { "", "k", "m", "b", "t", "q" }
+    local i = 1
+    while n >= 1000 and i < #suffixes do
+        n = n / 1000
+        i = i + 1
+    end
+    if i == 1 then
+        return tostring(math.floor(n))
+    end
+    -- Remove trailing zeros (e.g. 1.50m -> 1.5m, 2.00m -> 2m)
+    local formatted = string.format("%.2f", n):gsub("%.?0+$", "")
+    return formatted .. suffixes[i]
+end
 
 local function getEquippedRod()
     local containers = { plr.Character, plr.Backpack }
@@ -68,9 +82,9 @@ local function sendDescription()
     local EncodeJson = HttpService:JSONEncode(json_strings)
 
     local messages = string.format(
-        "⭐ Level: %s , 💰 C$: %s , 🎣 Rods: %d , ⚔️ Equipped: %s",
+        "🎣 Level: %s , 💰 C$: %s , Rods: %d , ⚔️ Equipped: %s",
         tostring(level),
-        tostring(currency),
+        formatNumber(currency),
         rodsObtained,
         equippedRod
     )
