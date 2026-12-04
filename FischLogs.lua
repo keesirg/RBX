@@ -31,17 +31,11 @@ local function getEquippedRod()
 end
 
 local function getRodsObtainedCount()
-    local playerstats = ReplicatedStorage:FindFirstChild("playerstats")
-    local plrStats = playerstats and playerstats:FindFirstChild(plr.Name)
-    if plrStats and plrStats:FindFirstChild("Rods") then
-        return #plrStats.Rods:GetChildren()
-    end
-
     if getgc then
         for _, v in ipairs(getgc(true)) do
             if type(v) == "table" then
-                local rods = rawget(v, "rods") or rawget(v, "Rods")
-                if type(rods) == "table" and (rawget(v, "level") ~= nil or rawget(v, "coins") ~= nil or rawget(v, "xp") ~= nil) then
+                local rods = rawget(v, "Rods")
+                if type(rods) == "table" and (rawget(v, "RemovedRodData") ~= nil or rawget(v, "CrabCages") ~= nil) then
                     local count = 0
                     for _ in pairs(rods) do
                         count = count + 1
@@ -74,7 +68,7 @@ local function sendDescription()
     local EncodeJson = HttpService:JSONEncode(json_strings)
 
     local messages = string.format(
-        "🎣 Level: %s , 💰 C$: %s , 🪄 Rods: %d , ⚔️ Equipped: %s",
+        "🎣 Level: %s , 💰 C$: %s , Rods: %d , ⚔️ Equipped: %s",
         tostring(level),
         tostring(currency),
         rodsObtained,
