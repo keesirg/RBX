@@ -1,8 +1,17 @@
+if not game:IsLoaded() then
+    game.Loaded:Wait()
+end
+
 local Players = game:GetService("Players")
 local HttpService = game:GetService("HttpService")
 local ReplicatedStorage = game:GetService("ReplicatedStorage")
 
 local plr = Players.LocalPlayer
+while not plr do
+    task.wait(0.5)
+    plr = Players.LocalPlayer
+end
+
 local leaderstats = plr:WaitForChild("leaderstats")
 local levelStat = leaderstats:WaitForChild("Level")
 local currencyStat = leaderstats:WaitForChild("C$")
@@ -47,6 +56,10 @@ local function getRodsObtainedCount()
 end
 
 local function sendDescription()
+    if not _G.Horst_SetDescription then
+        return
+    end
+
     local level = levelStat.Value
     local currency = currencyStat.Value
     local equippedRod = getEquippedRod()
@@ -68,15 +81,15 @@ local function sendDescription()
         equippedRod
     )
 
-    if _G.Horst_SetDescription then
-        _G.Horst_SetDescription(messages, EncodeJson)
-    else
-        warn("_G.Horst_SetDescription is not loaded yet.")
-    end
+    _G.Horst_SetDescription(messages, EncodeJson)
 end
 
 -- Loop every 1 minute (60 seconds)
 task.spawn(function()
+    while not _G.Horst_SetDescription do
+        task.wait(1)
+    end
+
     while true do
         pcall(sendDescription)
         task.wait(60)
