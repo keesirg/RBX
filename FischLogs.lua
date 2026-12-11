@@ -15,6 +15,37 @@ local leaderstats = plr:WaitForChild("leaderstats")
 local levelStat = leaderstats:WaitForChild("Level")
 local currencyStat = leaderstats:WaitForChild("C$")
 
+local cacheFile = string.format("fisch_stats_%d.json", plr.UserId)
+
+local function loadCache()
+    if not (isfile and readfile) then
+        return {}
+    end
+    local ok, exists = pcall(isfile, cacheFile)
+    if not ok or not exists then
+        return {}
+    end
+    local readOk, content = pcall(readfile, cacheFile)
+    if not readOk or type(content) ~= "string" or content == "" then
+        return {}
+    end
+    local decodeOk, data = pcall(HttpService.JSONDecode, HttpService, content)
+    if decodeOk and type(data) == "table" then
+        return data
+    end
+    return {}
+end
+
+local function saveCache(data)
+    if not writefile then
+        return
+    end
+    local encodeOk, encoded = pcall(HttpService.JSONEncode, HttpService, data)
+    if encodeOk then
+        pcall(writefile, cacheFile, encoded)
+    end
+end
+
 local function formatNumber(n)
     local suffixes = { "", "k", "m", "b", "t", "q" }
     local i = 1
@@ -62,6 +93,8 @@ local function getRodsObtainedCount()
     return 0
 end
 
+local cachedStats = loadCache()
+
 local function sendDescription()
     if not _G.Horst_SetDescription then
         return
@@ -71,6 +104,42 @@ local function sendDescription()
     local currency = currencyStat.Value
     local equippedRod = getEquippedRod()
     local rodsObtained = getRodsObtainedCount()
+
+    -- Fall back to cached values if stats failed to load
+    if level == 0 and cachedStats.Level and cachedStats.Level > 0 then
+        level = cachedStats.Level
+    end
+    if currency == 0 and cachedStats.Currency and cachedStats.Currency > 0 then
+        currency = cachedStats.Currency
+    end
+    if rodsObtained == 0 and cachedStats.RodsObtained and cachedStats.RodsObtained > 0 then
+        rodsObtained = cachedStats.RodsObtained
+    end
+    if equippedRod == "None" and cachedStats.EquippedRod and cachedStats.EquippedRod ~= "None" then
+        equippedRod = cachedStats.EquippedRod
+    end
+
+    -- Update cache with any valid stats
+    local updated = false
+    if level > 0 and level ~= cachedStats.Level then
+        cachedStats.Level = level
+        updated = true
+    end
+    if currency > 0 and currency ~= cachedStats.Currency then
+        cachedStats.Currency = currency
+        updated = true
+    end
+    if rodsObtained > 0 and rodsObtained ~= cachedStats.RodsObtained then
+        cachedStats.RodsObtained = rodsObtained
+        updated = true
+    end
+    if equippedRod ~= "None" and equippedRod ~= cachedStats.EquippedRod then
+        cachedStats.EquippedRod = equippedRod
+        updated = true
+    end
+    if updated then
+        saveCache(cachedStats)
+    end
 
     local json_strings = {
         Level = level,
