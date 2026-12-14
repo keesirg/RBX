@@ -159,9 +159,9 @@ local function sendDescription()
         lastChangedTime = os.time()
     end
 
-    local isStalled = (os.time() - lastChangedTime) > 600 -- 10 minutes
+    local isStalled = (os.time() - lastChangedTime) > 300
     local failPrefix = isStalled and "❌ " or ""
-    local checkPrefix = (level >= 1000 and rodsObtained >= 43) and "✅ " or ""
+    local checkPrefix = (level >= 1000 and rodsObtained >= 50) and "✅ " or ""
     local prefix = failPrefix .. checkPrefix
 
     local json_strings = {
