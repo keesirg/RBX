@@ -159,7 +159,7 @@ local function sendDescription()
         lastChangedTime = os.time()
     end
 
-    local isStalled = (os.time() - lastChangedTime) > 600 -- 10 minutes
+    local isStalled = (os.time() - lastChangedTime) > 300
     local failPrefix = isStalled and "❌ " or ""
     local checkPrefix = (level >= 1000 and rodsObtained >= 43) and "✅ " or ""
     local prefix = failPrefix .. checkPrefix
@@ -193,6 +193,6 @@ task.spawn(function()
 
     while true do
         pcall(sendDescription)
-        task.wait(60)
+        task.wait(30)
     end
 end)
