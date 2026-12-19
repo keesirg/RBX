@@ -161,7 +161,7 @@ local function sendDescription()
 
     local isStalled = (os.time() - lastChangedTime) > 300
     local failPrefix = isStalled and "❌ " or ""
-    local checkPrefix = (level >= 1000 and rodsObtained >= 49) and "✅ " or ""
+    local checkPrefix = (level >= 1000 and rodsObtained >= 43) and "✅ " or ""
     local prefix = failPrefix .. checkPrefix
 
     local payload = {
