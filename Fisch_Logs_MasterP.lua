@@ -145,6 +145,9 @@ local function sendDescription()
     if equippedRod == "None" and cachedStats.EquippedRod and cachedStats.EquippedRod ~= "None" then
         equippedRod = cachedStats.EquippedRod
     end
+    if #specialRods == 0 and type(cachedStats.SpecialRods) == "table" and #cachedStats.SpecialRods > 0 then
+        specialRods = cachedStats.SpecialRods
+    end
 
     -- Update cache with any valid stats
     local updated = false
@@ -163,6 +166,13 @@ local function sendDescription()
     if equippedRod ~= "None" and equippedRod ~= cachedStats.EquippedRod then
         cachedStats.EquippedRod = equippedRod
         updated = true
+    end
+    if #specialRods > 0 then
+        local cachedSpecial = type(cachedStats.SpecialRods) == "table" and table.concat(cachedStats.SpecialRods, ", ") or ""
+        if table.concat(specialRods, ", ") ~= cachedSpecial then
+            cachedStats.SpecialRods = specialRods
+            updated = true
+        end
     end
     if updated then
         saveCache(cachedStats)
