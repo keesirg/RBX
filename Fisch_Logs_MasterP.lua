@@ -93,6 +93,30 @@ local function getRodsObtainedCount()
     return 0
 end
 
+local function getSpecialRods()
+    local targets = { "Halibut Harpoon", "Black Fairy" }
+    local found = {}
+
+    if getgc then
+        for _, v in ipairs(getgc(true)) do
+            if type(v) == "table" then
+                local rods = rawget(v, "Rods")
+                if type(rods) == "table" and (rawget(v, "RemovedRodData") ~= nil or rawget(v, "CrabCages") ~= nil) then
+                    for _, rodName in ipairs(targets) do
+                        local entry = rawget(rods, rodName)
+                        if entry ~= nil and (type(entry) ~= "table" or entry.enchant ~= "Restricted") then
+                            table.insert(found, rodName)
+                        end
+                    end
+                    break
+                end
+            end
+        end
+    end
+
+    return found
+end
+
 local cachedStats = loadCache()
 local lastStats = nil
 local lastChangedTime = os.time()
@@ -106,6 +130,7 @@ local function sendDescription()
     local currency = currencyStat.Value
     local equippedRod = getEquippedRod()
     local rodsObtained = getRodsObtainedCount()
+    local specialRods = getSpecialRods()
 
     -- Fall back to cached values if stats failed to load
     if level == 0 and cachedStats.Level and cachedStats.Level > 0 then
@@ -159,7 +184,7 @@ local function sendDescription()
         lastChangedTime = os.time()
     end
 
-    local isStalled = (os.time() - lastChangedTime) > 300
+    local isStalled = (os.time() - lastChangedTime) > 300 
     local failPrefix = isStalled and "❌ " or ""
     local checkPrefix = (level >= 1000 and rodsObtained >= 43) and "✅ " or ""
     local prefix = failPrefix .. checkPrefix
@@ -182,10 +207,13 @@ local function sendDescription()
         equippedRod
     )
 
+    if #specialRods > 0 then
+        message = message .. " , 🌟 Has: " .. table.concat(specialRods, ", ")
+    end
+
     _G.Masterp_Description(message, payload)
 end
 
--- Loop every 1 minute (60 seconds)
 task.spawn(function()
     while not _G.Masterp_Description do
         task.wait(1)
